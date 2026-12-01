@@ -10,6 +10,8 @@ This recording shows the reference offshore dashboard. The implementation in thi
 
 [Download the MP4](https://github.com/brunnojob/ofs2x-offshore-operations/raw/refs/heads/main/evidence/demo.mp4)
 
+[Watch the second reference dashboard recording](evidence/ofspro-2.mp4)
+
 The original recording is stored in `evidence/demo.mp4`; its checksum is recorded in [evidence/provenance.json](evidence/provenance.json).
 
 ## Features
