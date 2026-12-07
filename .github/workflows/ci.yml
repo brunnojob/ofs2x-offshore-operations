@@ -12,3 +12,14 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build and test
         run: make all test
+      - name: Replay the example drill
+        id: drill
+        uses: ./
+        with:
+          scenario: examples/muster-drill.txt
+      - name: Check reported staffing
+        env:
+          TRANSCRIPT: ${{ steps.drill.outputs.transcript }}
+        run: |
+          grep -Fx 'muster 1/2 shortage=1' "$TRANSCRIPT"
+          grep -Fx 'muster 2/2 shortage=0' "$TRANSCRIPT"
