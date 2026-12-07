@@ -1,10 +1,11 @@
+import os
 import subprocess
 import unittest
 
 
 class CommandLineTests(unittest.TestCase):
     def run_cli(self, commands):
-        return subprocess.run(['./build/offshore'], input=commands, text=True, capture_output=True, check=False)
+        return subprocess.run(['./build/offshore.exe' if os.name == 'nt' else './build/offshore'], input=commands, text=True, capture_output=True, check=False)
 
     def test_complete_drill(self):
         result = self.run_cli('crew alice vessel-1 1 BST 200\nstation muster 1 BST\nstart drill-1 vessel-1\ncheck-in alice muster 100\nstatus\nfinish\nstatus\nquit\n')

@@ -1,4 +1,6 @@
 #include "operations.hpp"
+#include "demo_terminal.hpp"
+#include <iomanip>
 #include <charconv>
 #include <iostream>
 #include <sstream>
@@ -17,11 +19,68 @@ T parse_number(const std::string& token, const std::string& field) {
         throw std::invalid_argument("invalid " + field + ": " + token);
     return value;
 }
+void demo(offshore::Operations& operations, offshore::MemoryRepository& repository, bool fast) {
+    using namespace std::chrono_literals;
+    const bool color = demo_terminal::color_enabled();
+    const auto start = offshore::Clock::time_point{};
+    constexpr std::int64_t now = 1800000000;
+    operations.register_crew({"CREW-01", "OSV-27", true, {{"BST", now + 86400}}});
+    operations.register_crew({"CREW-02", "OSV-27", true, {{"BST", now - 3600}}});
+    operations.register_crew({"CREW-03", "OSV-27", true, {{"BST", now + 86400}}});
+    operations.register_crew({"CREW-04", "OSV-27", true, {{"BST", now + 86400}}});
+    operations.station({"muster-a", {"BST"}, 2});
+    operations.station({"rescue-boat", {"BST"}, 1});
+    operations.start("DRILL-27", "OSV-27", start);
+
+    demo_terminal::write("OFS2X | OSV-27 emergency muster | SIMULATED", "\033[1;36m", color);
+    std::cout << "\nDRILL-27 | BST certificate required at both stations\n\n"
+              << "  TIME     STATION       PRESENT   SHORT   EVENT\n";
+    auto row = [&](int t, std::string_view station, const std::string& event, bool denial) {
+        const auto status = operations.status();
+        const auto current = std::find_if(status.stations.begin(), status.stations.end(),
+                                          [station](const auto& rule) { return rule.station == station; });
+        if (current == status.stations.end()) throw std::logic_error("unknown demo station");
+        std::cout << "  +" << std::setfill('0') << std::setw(2) << t << std::setfill(' ')
+                  << "s     " << std::left << std::setw(14) << station
+                  << std::setw(10) << (std::to_string(current->assigned) + "/" + std::to_string(current->minimum))
+                  << std::setw(8) << current->shortage << std::right;
+        demo_terminal::write(event, denial ? "\033[31m" : current->shortage ? "\033[33m" : "\033[32m", color);
+        std::cout << '\n';
+        demo_terminal::step(fast);
+    };
+    row(0, "muster-a", "DRILL OPEN", false);
+    operations.check_in("CREW-01", "muster-a", now + 9);
+    row(9, "muster-a", "CREW-01 accepted", false);
+    const auto denied = operations.check_in("CREW-02", "muster-a", now + 16);
+    row(16, "muster-a", denied.eligible ? "CREW-02 accepted" : "DENIED: " + denied.failures.front(), !denied.eligible);
+    operations.check_in("CREW-03", "rescue-boat", now + 23);
+    row(23, "rescue-boat", "Station staffed", false);
+    operations.check_in("CREW-04", "muster-a", now + 31);
+    row(31, "muster-a", "Station staffed", false);
+    const auto result = operations.finish(start + 38s);
+    std::cout << "\n" << result.id << " complete | " << result.duration.count()
+              << " simulated seconds | " << repository.events().size() << " audit events\n";
+}
 }
 
-int main() {
+int main(int argc, char** argv) {
     offshore::MemoryRepository repository;
     offshore::Operations operations(repository);
+    const std::string_view option = argc > 1 ? argv[1] : "";
+    if (argc == 2 && option == "--help") {
+        std::cout << "Usage: offshore [--demo [--fast] | --help]\n"
+                  << "With no flags, read drill commands from stdin (type help for commands).\n";
+        return 0;
+    }
+    if (option == "--demo" && (argc == 2 || (argc == 3 && std::string_view(argv[2]) == "--fast"))) {
+        demo(operations, repository, argc == 3);
+        return 0;
+    }
+    if (argc > 1) {
+        std::cerr << "Unsupported command arguments (see --help)\n";
+        return 2;
+    }
+
     bool failed = false;
     std::string line;
     while (std::getline(std::cin, line)) {

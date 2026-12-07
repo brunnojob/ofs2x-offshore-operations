@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Audit offshore muster readiness with vessel-specific crew eligibility, certificate checks, station staffing and timed drill replays.">
+  <meta name="theme-color" content="#0a111d">
+  <title>OFS2X | Offshore crew muster and drill assurance</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body style="--accent:#66e7bf">
+  <nav aria-label="Project">
+    <span>OFS2X</span>
+    <a href="https://github.com/brunnojob/ofs2x-offshore-operations">View on GitHub</a>
+  </nav>
+  <main>
+    <section class="hero" aria-labelledby="headline">
+      <div>
+        <p class="language">C++ · Terminal application</p>
+        <h1 id="headline">Offshore crew muster and drill assurance</h1>
+        <p>Audit offshore muster readiness with vessel-specific crew eligibility, certificate checks, station staffing and timed drill replays.</p>
+        <div class="command" aria-labelledby="start">
+          <h2 id="start">Run in one command</h2>
+          <div class="command-inner">
+            <div class="platforms">
+              <div role="group" aria-label="Operating system">
+                <button type="button" aria-pressed="true" data-command="curl -fsSL https://raw.githubusercontent.com/brunnojob/ofs2x-offshore-operations/main/run.sh | sh">Linux / macOS</button>
+                <button type="button" aria-pressed="false" data-command="irm https://raw.githubusercontent.com/brunnojob/ofs2x-offshore-operations/main/run.ps1 | iex">Windows</button>
+              </div>
+              <button class="copy" type="button">Copy</button>
+            </div>
+            <pre><code>curl -fsSL https://raw.githubusercontent.com/brunnojob/ofs2x-offshore-operations/main/run.sh | sh</code></pre>
+          </div>
+          <p class="feedback" role="status"></p>
+        </div>
+      </div>
+      <figure class="terminal">
+        <img src="assets/demo.gif" width="1100" height="510" alt="An OSV crew checks into a muster station and rescue boat. The console shows staffing shortages, an expired certificate denial and the final drill audit.">
+        <figcaption>Terminal recording · Simulated offshore data</figcaption>
+      </figure>
+    </section>
+    <section class="details" aria-label="Quick documentation">
+      <article><h2>Where it fits</h2><ul><li>Check muster-station staffing and certificate eligibility during offshore emergency drills.</li><li>Replay crew assignments and export audit evidence for drill debriefs.</li></ul></article>
+      <article><h2>CLI options</h2>
+        <p><code>--demo</code> starts the replay. Add <code>--fast</code> to skip delays. Use <code>--help</code> for usage.</p>
+        <p>Run the binary with no flags and send drill commands on stdin. Type help in the interactive console or replay examples/muster-drill.txt.</p>
+      </article>
+      <article><h2>How it works</h2><p>A C++20 command parser invokes the synchronized Operations domain. The domain tracks crew, certificate expiry, vessel assignments and station deficits. A repository interface records ordered events. The bundled console uses the in-memory implementation.</p></article>
+    </section>
+  </main>
+  <footer>
+    <a href="https://github.com/brunnojob/ofs2x-offshore-operations#cli-reference">Full CLI reference</a>
+    <a href="https://github.com/brunnojob/ofs2x-offshore-operations/releases/latest">Download releases</a>
+    <a href="https://github.com/brunnojob/ofs2x-offshore-operations/blob/main/LICENSE">License</a>
+  </footer>
+</body>
+</html>
