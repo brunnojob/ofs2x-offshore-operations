@@ -1,0 +1,36 @@
+name: OFS2X Drill Scenario Replay
+description: Replay fictional vessel drill fixtures through the OFS2X C++20 terminal engine in CI.
+author: BrunnoDev
+branding:
+  icon: activity
+  color: blue
+inputs:
+  scenario:
+    description: Text file with OFS2X commands, relative to the checked-out workspace
+    required: true
+outputs:
+  transcript:
+    description: Absolute path to the replay transcript on the runner
+    value: ${{ steps.replay.outputs.transcript }}
+runs:
+  using: composite
+  steps:
+    - name: Build and replay the scenario
+      id: replay
+      shell: bash
+      env:
+        SCENARIO: ${{ inputs.scenario }}
+      run: |
+        workspace="$(realpath "$GITHUB_WORKSPACE")"
+        if ! scenario="$(realpath -e -- "$workspace/$SCENARIO" 2>/dev/null)" ||
+          [[ "$scenario" != "$workspace/"* || ! -f "$scenario" ]]; then
+          echo 'The scenario must be a text file inside the checked-out workspace.' >&2
+          exit 1
+        fi
+        build_dir="$(mktemp -d "$RUNNER_TEMP/ofs2x.XXXXXX")"
+        c++ -std=c++20 -Wall -Wextra -Werror -Wpedantic -O2 -pthread \
+          -I"$GITHUB_ACTION_PATH/include" "$GITHUB_ACTION_PATH/src/main.cpp" \
+          -o "$build_dir/offshore"
+        transcript="$build_dir/transcript.txt"
+        "$build_dir/offshore" < "$scenario" > "$transcript"
+        printf 'transcript=%s\n' "$transcript" >> "$GITHUB_OUTPUT"

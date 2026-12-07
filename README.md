@@ -30,6 +30,23 @@ The original recording is stored in `evidence/demo.mp4`; its checksum is recorde
 
 A C++20 compiler (GCC 12+ recommended), GNU Make and a compatible host environment. Python 3 is required for the CLI regression tests.
 
+## Replay a drill fixture in GitHub Actions
+
+On a Linux runner with GCC 12 or later, run the Action after checkout. Replace the reference with a reviewed commit SHA and supply a fictional [scenario file](examples/muster-drill.txt) from your repository.
+
+```yaml
+- uses: brunnojob/ofs2x-offshore-operations@<commit-sha>
+  id: drill
+  with:
+    scenario: examples/muster-drill.txt
+- name: Check expected staffing
+  env:
+    TRANSCRIPT: ${{ steps.drill.outputs.transcript }}
+  run: grep -Fx 'muster 2/2 shortage=0' "$TRANSCRIPT"
+```
+
+The Action runs the fixture through the CLI and supplies the transcript path for your assertions. Check expected decisions in the transcript. An eligibility denial is a normal simulation outcome. Use fictional records for published examples.
+
 ## Build and test
 
 ```sh
